@@ -20,6 +20,9 @@ Set in the Vercel project settings (names only here; the values are not in this 
 
 ## Deploy
 
+Production: https://bainakom.vercel.app — dashboard: https://bainakom.vercel.app/panel-3f9c.html
+
+
 The Vercel project is connected to this repository: a push to the default branch deploys to
 production. There is no build step — static files sit at the repo root and the serverless
 functions sit in `api/`.
