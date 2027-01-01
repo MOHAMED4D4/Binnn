@@ -452,7 +452,7 @@ export default function BainakomApp({
             </p>
 
             <p className="mb-4 text-[0.98rem] leading-relaxed text-[#C6C0D6]">
-              الرقمين اللي بتكتبهم هنا بيتحفظوا عندنا.
+  
             </p>
 
             <button
