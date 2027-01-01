@@ -18,6 +18,8 @@ Set in the Vercel project settings (names only here; the values are not in this 
 - `ADMIN_PASSWORD` — password for the dashboard and for `POST /api/list`.
 - `BLOB_READ_WRITE_TOKEN` — Vercel Blob read/write token used by both functions.
 
+Repository: https://github.com/MOHAMED4D4/Binnn
+
 ## Deploy
 
 Production: https://bainakom.vercel.app — dashboard: https://bainakom.vercel.app/panel-3f9c.html
