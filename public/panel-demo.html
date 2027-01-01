@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07070B" />
+    <title>لوحة التحكم · بينكم</title>
+    <meta name="description" content="لوحة تحكم بسيطة لعرض السجلات. تعرض فقط، ولا تحفظ أي بيانات." />
+    <meta name="robots" content="noindex, nofollow" />
+    <style>
+      :root {
+        --canvas: #07070b;
+        --surface: #101017;
+        --surface-2: #13131c;
+        --ink: #f3f1f8;
+        --muted: #8a8698;
+        --dim: #6f6b7e;
+        --accent: #b9a7ff;
+        --accent-soft: #cfc6ec;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-soft: rgba(255, 255, 255, 0.055);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--canvas);
+        color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      .aura {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(58% 48% at 50% 0%, rgba(122, 96, 214, 0.26), rgba(122, 96, 214, 0) 70%),
+          radial-gradient(45% 40% at 82% 88%, rgba(231, 157, 181, 0.12), rgba(231, 157, 181, 0) 72%),
+          radial-gradient(40% 38% at 12% 76%, rgba(185, 167, 255, 0.09), rgba(185, 167, 255, 0) 75%);
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 60rem;
+        margin: 0 auto;
+        padding: clamp(1.1rem, 3.2vw, 2.4rem) clamp(0.9rem, 3vw, 1.6rem) 3rem;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem 1rem;
+        margin-bottom: clamp(1rem, 2.4vw, 1.6rem);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: clamp(1rem, 2.6vw, 1.15rem);
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+
+      .brand-dot {
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #f4f1fb, #cfc6ec);
+        box-shadow: 0 0 0 0.28rem rgba(185, 167, 255, 0.14);
+        flex: none;
+      }
+
+      .brand-name {
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .brand-sep {
+        color: var(--dim);
+        font-weight: 400;
+      }
+
+      .brand-page {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        padding: 0.32em 0.75em;
+        border-radius: 999px;
+        border: 1px solid rgba(185, 167, 255, 0.34);
+        background: rgba(185, 167, 255, 0.1);
+        color: var(--accent-soft);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+
+      .badge::before {
+        content: "";
+        width: 0.42em;
+        height: 0.42em;
+        border-radius: 999px;
+        background: var(--accent);
+        flex: none;
+      }
+
+      .btn {
+        appearance: none;
+        cursor: pointer;
+        min-height: 2.6rem;
+        padding: 0.45em 1.1em;
+        border-radius: 0.85rem;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+      }
+
+      .btn:hover {
+        border-color: rgba(185, 167, 255, 0.45);
+        background: #16161f;
+      }
+
+      .btn:active {
+        transform: scale(0.985);
+      }
+
+      .btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .btn[disabled] {
+        opacity: 0.55;
+        cursor: progress;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 1.25rem;
+        padding: clamp(1rem, 2.8vw, 1.6rem);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      }
+
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.6rem 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--line-soft);
+        margin-bottom: 0.35rem;
+      }
+
+      .card-head h1 {
+        margin: 0;
+        font-size: clamp(1.2rem, 3.4vw, 1.45rem);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .card-sub {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .count {
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -0.25rem;
+        padding: 0 0.25rem;
+      }
+
+      table {
+        width: 100%;
+        min-width: 30rem;
+        border-collapse: collapse;
+        text-align: right;
+      }
+
+      thead th {
+        padding: 0.85em 0.6em;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 1em 0.6em;
+        border-bottom: 1px solid var(--line-soft);
+        font-size: 1rem;
+        vertical-align: middle;
+        word-break: break-word;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      tbody tr {
+        transition: background-color 0.16s ease;
+      }
+
+      tbody tr:hover {
+        background: rgba(255, 255, 255, 0.028);
+      }
+
+      .num {
+        display: inline-block;
+        direction: ltr;
+        unicode-bidi: isolate;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.04em;
+        color: var(--ink);
+      }
+
+      .when {
+        color: #a29db2;
+        font-size: 0.94rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .idx {
+        color: var(--dim);
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        width: 1%;
+      }
+
+      .state {
+        margin-top: 1rem;
+        padding: 1.4rem 1rem;
+        border: 1px dashed var(--line);
+        border-radius: 1rem;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .state strong {
+        display: block;
+        color: var(--ink);
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+      }
+
+      .note {
+        margin: 1rem 0 0;
+        color: var(--dim);
+        font-size: 0.82rem;
+        line-height: 1.7;
+      }
+
+      .foot {
+        margin: 1.2rem 0 0;
+        color: var(--dim);
+        font-size: 0.82rem;
+        text-align: center;
+      }
+
+      @media (max-width: 46rem) {
+        .table-wrap {
+          overflow-x: visible;
+        }
+
+        table {
+          min-width: 0;
+        }
+
+        thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+
+        tbody tr {
+          display: grid;
+          grid-template-columns: 1fr;
+          row-gap: 0.5rem;
+          padding: 0.95rem 0.1rem;
+          border-bottom: 1px solid var(--line-soft);
+        }
+
+        tbody tr:last-child {
+          border-bottom: 0;
+        }
+
+        tbody td {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 0.35rem 0.8rem;
+          padding: 0;
+          border: 0;
+          font-size: 1.05rem;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          flex: none;
+          margin: 0;
+          color: var(--dim);
+          font-size: 0.78rem;
+          font-weight: 500;
+          letter-spacing: 0.02em;
+        }
+
+        tbody td.idx {
+          display: none;
+        }
+
+        tbody td.when {
+          grid-column: 1 / -1;
+          white-space: normal;
+        }
+        tbody tr:hover {
+          background: transparent;
+        }
+      }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="aura" aria-hidden="true"></div>
+
+    <main class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">بينكم</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-page">لوحة التحكم</span>
+        </div>
+        <div class="top-actions">
+          <span id="demoBadge" class="badge" hidden>بيانات تجريبية للعرض</span>
+          <button id="reloadBtn" class="btn" type="button">تحديث</button>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="cardTitle">
+        <div class="card-head">
+          <div>
+            <h1 id="cardTitle">السجلات</h1>
+            <p class="card-sub">كل سجل فيه رقمين ووقت التسجيل</p>
+          </div>
+          <div class="count" id="count" aria-live="polite"></div>
+        </div>
+
+        <div class="table-wrap" id="tableWrap">
+          <table>
+            <caption class="sr">جدول السجلات: الرقم الأول، الرقم الثاني، الوقت</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="idx">#</th>
+                <th scope="col">الرقم الأول</th>
+                <th scope="col">الرقم الثاني</th>
+                <th scope="col">الوقت</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="state" id="state" hidden></div>
+        <p class="note" id="fallbackNote" hidden>
+          مفيش مصدر بيانات متوصل بالصفحة دلوقتي، فالصفوف اللي فوق تجريبية للعرض بس — مش ناس حقيقية.
+        </p>
+      </section>
+
+      <p class="foot">الصفحة دي بتعرض بس. لا تحفظ أي بيانات، ولا تستخدم كوكيز أو تخزين محلي.</p>
+    </main>
+
+    <script>
+      /*
+       * ============================================================
+       *  لوحة عرض · بينكم
+       * ============================================================
+       *  - الصفحة دي ملف واحد، من غير أي مكتبات.
+       *  - بتقرأ من /api/list (GET) لو موجود، وبتعرض اللي بيرجع.
+       *  - لو /api/list مش موجود أو رجّع خطأ، بتعرض SAMPLE_ENTRIES
+       *    اللي تحت دي: صفوف مكتوبة بالإيد جوه الملف نفسه.
+       *  - مفيش أي حفظ هنا: لا كوكيز، لا localStorage، لا POST،
+       *    ولا أي إرسال بيانات لأي مكان.
+       * ============================================================
+       */
+
+      /* بيانات تجريبية للعرض — أرقام وهمية مكتوبة بالكامل في الملف ده */
+      var SAMPLE_ENTRIES = [
+        { first: '01000000001', second: '01000000002', when: '2027-01-01T21:14:00+02:00' },
+        { first: '01000000003', second: '01000000004', when: '2027-01-01T21:52:00+02:00' },
+        { first: '01000000005', second: '01000000006', when: '2027-01-01T22:26:00+02:00' },
+        { first: '01000000007', second: '01000000008', when: '2027-01-01T22:58:00+02:00' }
+      ];
+
+      var LIST_ENDPOINT = '/api/list';
+
+      var els = {
+        rows: document.getElementById('rows'),
+        state: document.getElementById('state'),
+        count: document.getElementById('count'),
+        badge: document.getElementById('demoBadge'),
+        note: document.getElementById('fallbackNote'),
+        reload: document.getElementById('reloadBtn')
+      };
+
+      var dateFmt;
+      try {
+        dateFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (err) {
+        dateFmt = null;
+      }
+
+      function asText(value) {
+        if (value === null || value === undefined) return '';
+        if (typeof value === 'string') return value.trim();
+        if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+        return '';
+      }
+
+      function digitCount(value) {
+        return (asText(value).match(/\d/g) || []).length;
+      }
+
+      function isPhoneish(value) {
+        if (typeof value !== 'string' && typeof value !== 'number') return false;
+        var text = asText(value);
+        if (!text) return false;
+        if (!/^[+\d\s().-]+$/.test(text)) return false;
+        var digits = digitCount(text);
+        return digits >= 7 && digits <= 16;
+      }
+
+      function looksLikeDateKey(key) {
+        return /(time|date|stamp|created|updated|at$|^at)/i.test(key);
+      }
+
+      function looksLikeDateValue(value) {
+        if (typeof value === 'number') {
+          return value > 100000000000 || (value > 1000000000 && value < 3000000000);
+        }
+        var text = asText(value);
+        if (!text) return false;
+        if (/^\d+$/.test(text)) {
+          var n = Number(text);
+          return n > 100000000000 || (n > 1000000000 && n < 3000000000);
+        }
+        return !isNaN(new Date(text).getTime()) && /\d{4}-\d{2}/.test(text);
+      }
+
+      function pickList(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (!payload || typeof payload !== 'object') return [];
+        var keys = ['entries', 'items', 'list', 'rows', 'records', 'data', 'results', 'saved'];
+        for (var i = 0; i < keys.length; i++) {
+          if (Array.isArray(payload[keys[i]])) return payload[keys[i]];
+        }
+        var values = Object.keys(payload).map(function (key) {
+          return payload[key];
+        });
+        for (var j = 0; j < values.length; j++) {
+          if (Array.isArray(values[j])) return values[j];
+        }
+        return [];
+      }
+
+      function normalizeEntry(entry) {
+        if (entry === null || entry === undefined) return null;
+
+        if (Array.isArray(entry)) {
+          return { first: asText(entry[0]), second: asText(entry[1]), when: entry[2] };
+        }
+
+        if (typeof entry !== 'object') return null;
+
+        var pairs = Object.keys(entry).map(function (key) {
+          return [key, entry[key]];
+        });
+        var used = {};
+        var phones = [];
+
+        var phoneKey = /(phone|number|num|mobile|tel|from|to|sender|receiver|caller|callee|first|second|source|target)/i;
+        pairs.forEach(function (pair) {
+          if (phones.length < 2 && phoneKey.test(pair[0]) && isPhoneish(pair[1])) {
+            phones.push(asText(pair[1]));
+            used[pair[0]] = true;
+          }
+        });
+
+        if (phones.length < 2) {
+          pairs.forEach(function (pair) {
+            if (phones.length < 2 && !used[pair[0]] && isPhoneish(pair[1]) && !looksLikeDateValue(pair[1])) {
+              phones.push(asText(pair[1]));
+              used[pair[0]] = true;
+            }
+          });
+        }
+
+        var when = null;
+        pairs.forEach(function (pair) {
+          if (when === null && !used[pair[0]] && looksLikeDateKey(pair[0]) && pair[1] !== null && pair[1] !== '') {
+            when = pair[1];
+            used[pair[0]] = true;
+          }
+        });
+
+        if (when === null) {
+          pairs.forEach(function (pair) {
+            if (when === null && !used[pair[0]] && looksLikeDateValue(pair[1])) {
+              when = pair[1];
+              used[pair[0]] = true;
+            }
+          });
+        }
+
+        return { first: phones[0] || '', second: phones[1] || '', when: when };
+      }
+
+      function normalizeList(payload) {
+        return pickList(payload)
+          .map(normalizeEntry)
+          .filter(function (row) {
+            return row && (row.first || row.second || row.when);
+          });
+      }
+
+      function groupDigits(value) {
+        var text = asText(value);
+        if (!text) return '';
+        var plain = text.replace(/[\s()-]/g, '');
+        if (/^\+?\d{8,16}$/.test(plain)) {
+          var plus = plain.charAt(0) === '+' ? '+' : '';
+          var digits = plus ? plain.slice(1) : plain;
+          var parts = [];
+          for (var i = 0; i < digits.length; i += 4) {
+            parts.push(digits.slice(i, i + 4));
+          }
+          return plus + parts.join(' ');
+        }
+        return text;
+      }
+
+      function formatWhen(value) {
+        if (value === null || value === undefined || value === '') return '—';
+
+        var date = null;
+        if (typeof value === 'number') {
+          date = new Date(value < 100000000000 ? value * 1000 : value);
+        } else {
+          var text = asText(value);
+          if (/^\d+$/.test(text)) {
+            var n = Number(text);
+            date = new Date(n < 100000000000 ? n * 1000 : n);
+          } else {
+            date = new Date(text);
+          }
+        }
+
+        if (!date || isNaN(date.getTime())) return asText(value);
+
+        try {
+          if (dateFmt) return dateFmt.format(date);
+        } catch (err) {
+          /* fall through to the manual format */
+        }
+
+        var pad = function (num) {
+          return num < 10 ? '0' + num : String(num);
+        };
+        return (
+          pad(date.getDate()) +
+          '/' +
+          pad(date.getMonth() + 1) +
+          ' · ' +
+          pad(date.getHours()) +
+          ':' +
+          pad(date.getMinutes())
+        );
+      }
+
+      function countLabel(total) {
+        if (total === 0) return 'مفيش سجلات';
+        if (total === 1) return 'سجل واحد';
+        if (total === 2) return 'سجلين';
+        if (total <= 10) return total + ' سجلات';
+        return total + ' سجل';
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function showState(title, detail) {
+        clearNode(els.state);
+        var strong = document.createElement('strong');
+        strong.textContent = title;
+        els.state.appendChild(strong);
+        if (detail) {
+          var span = document.createElement('span');
+          span.textContent = detail;
+          els.state.appendChild(span);
+        }
+        els.state.hidden = false;
+      }
+
+      function hideState() {
+        els.state.hidden = true;
+        clearNode(els.state);
+      }
+
+      function render(rows, source) {
+        clearNode(els.rows);
+        hideState();
+
+        els.badge.hidden = source !== 'sample';
+        els.note.hidden = source !== 'sample';
+
+        rows.forEach(function (row, index) {
+          var tr = document.createElement('tr');
+
+          var idxCell = document.createElement('td');
+          idxCell.className = 'idx';
+          idxCell.textContent = String(index + 1);
+          tr.appendChild(idxCell);
+
+          var firstCell = document.createElement('td');
+          firstCell.setAttribute('data-label', 'الرقم الأول');
+          var firstNum = document.createElement('span');
+          firstNum.className = 'num';
+          firstNum.textContent = row.first ? groupDigits(row.first) : '—';
+          firstCell.appendChild(firstNum);
+          tr.appendChild(firstCell);
+
+          var secondCell = document.createElement('td');
+          secondCell.setAttribute('data-label', 'الرقم الثاني');
+          var secondNum = document.createElement('span');
+          secondNum.className = 'num';
+          secondNum.textContent = row.second ? groupDigits(row.second) : '—';
+          secondCell.appendChild(secondNum);
+          tr.appendChild(secondCell);
+
+          var whenCell = document.createElement('td');
+          whenCell.className = 'when';
+          whenCell.setAttribute('data-label', 'الوقت');
+          whenCell.textContent = formatWhen(row.when);
+          tr.appendChild(whenCell);
+
+          els.rows.appendChild(tr);
+        });
+
+        els.count.textContent = countLabel(rows.length);
+      }
+
+      function renderEmpty() {
+        clearNode(els.rows);
+        els.badge.hidden = true;
+        els.note.hidden = true;
+        els.count.textContent = countLabel(0);
+        showState('مفيش سجلات لسه', 'أول ما تبدأ السجلات توصل، هتظهر هنا على طول.');
+      }
+
+      function load() {
+        els.reload.disabled = true;
+        showState('جارٍ التحميل…', '');
+
+        var request;
+        try {
+          request = fetch(LIST_ENDPOINT, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            credentials: 'omit'
+          });
+        } catch (err) {
+          request = Promise.reject(err);
+        }
+
+        request
+          .then(function (response) {
+            if (!response || !response.ok) {
+              throw new Error('HTTP ' + (response ? response.status : 'n/a'));
+            }
+            return response.json();
+          })
+          .then(function (payload) {
+            var rows = normalizeList(payload);
+            if (rows.length === 0) {
+              renderEmpty();
+            } else {
+              render(rows, 'live');
+            }
+          })
+          .catch(function () {
+            /* مفيش مصدر بيانات: نعرض الصفوف التجريبية المكتوبة فوق */
+            render(normalizeList(SAMPLE_ENTRIES), 'sample');
+          })
+          .then(function () {
+            els.reload.disabled = false;
+          });
+      }
+
+      els.reload.addEventListener('click', load);
+      load();
+    </script>
+  </body>
+</html>
