@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07070B" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>لوحة التحكم · بينكم</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --canvas: #07070b;
+        --surface: #101017;
+        --ink: #f3f1f8;
+        --muted: #a29db2;
+        --dim: #6f6b7e;
+        --line: rgba(255, 255, 255, 0.09);
+        --accent: #b9a7ff;
+        --rose: #e79db5;
+        --danger: #e4797f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        background-color: var(--canvas);
+        color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        padding: 1.25rem 1rem 3rem;
+      }
+
+      .aura {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(58% 48% at 50% 0%, rgba(122, 96, 214, 0.28), rgba(122, 96, 214, 0) 70%),
+          radial-gradient(45% 40% at 80% 85%, rgba(231, 157, 181, 0.14), rgba(231, 157, 181, 0) 72%);
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 44rem;
+        margin: 0 auto;
+      }
+
+      header.top {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin: 0.5rem 0 1.5rem;
+      }
+
+      header.top h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+
+      .dot {
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 999px;
+        background: var(--rose);
+        display: inline-block;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 1.15rem;
+        padding: 1.15rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.95rem;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+      }
+
+      input[type="password"] {
+        width: 100%;
+        min-height: 3.25rem;
+        background: #0b0b12;
+        border: 1px solid var(--line);
+        border-radius: 0.9rem;
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.05rem;
+        padding: 0.85rem 1rem;
+        outline: none;
+      }
+
+      input[type="password"]:focus {
+        border-color: rgba(185, 167, 255, 0.55);
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 0.9rem;
+        border: 1px solid transparent;
+      }
+
+      .primary {
+        margin-top: 0.9rem;
+        width: 100%;
+        min-height: 3.25rem;
+        padding: 0.85rem 1.25rem;
+        font-size: 1.08rem;
+        font-weight: 600;
+        color: #0a0a10;
+        background: linear-gradient(180deg, #f4f1fb 0%, #cfc6ec 100%);
+      }
+
+      .primary:active {
+        transform: scale(0.99);
+      }
+
+      .primary[disabled] {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .ghost {
+        background: rgba(255, 255, 255, 0.03);
+        border-color: var(--line);
+        color: var(--ink);
+        padding: 0.55rem 0.9rem;
+        font-size: 0.95rem;
+        min-height: 2.75rem;
+      }
+
+      .msg {
+        margin: 0.75rem 0 0;
+        font-size: 0.98rem;
+        min-height: 1.4rem;
+      }
+
+      .msg.error {
+        color: var(--danger);
+      }
+
+      .msg.muted {
+        color: var(--muted);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.9rem;
+      }
+
+      .panel-head h2 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .count {
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 0.9rem;
+        border: 1px solid var(--line);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 1rem;
+      }
+
+      thead th {
+        text-align: right;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.03);
+        padding: 0.7rem 0.85rem;
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 0.85rem;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+
+      tbody tr:first-child td {
+        border-top: 0;
+      }
+
+      .num {
+        display: block;
+        direction: ltr;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+      }
+
+      .num + .num {
+        margin-top: 0.25rem;
+        color: var(--muted);
+      }
+
+      .time {
+        color: var(--muted);
+        white-space: nowrap;
+        font-size: 0.95rem;
+      }
+
+      .time span {
+        display: block;
+      }
+
+      td.actions {
+        width: 1%;
+        text-align: left;
+      }
+
+      .del {
+        background: transparent;
+        border-color: rgba(228, 121, 127, 0.4);
+        color: var(--danger);
+        padding: 0.4rem 0.75rem;
+        font-size: 0.9rem;
+        min-height: 2.5rem;
+        white-space: nowrap;
+      }
+
+      /* Phones, and any large-font setting: one card per entry, nothing clipped. */
+      @media (max-width: 40rem) {
+        thead {
+          display: none;
+        }
+
+        .table-scroll {
+          overflow-x: visible;
+          border: 0;
+          border-radius: 0;
+        }
+
+        table,
+        tbody,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        tr {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 0.4rem 0.75rem;
+          align-items: center;
+          border-top: 1px solid var(--line);
+          padding: 0.95rem 0.25rem;
+        }
+
+        tbody tr:first-child {
+          border-top: 0;
+        }
+
+        td {
+          display: block;
+          padding: 0;
+          border: 0;
+        }
+
+        td:first-child {
+          grid-column: 1 / -1;
+        }
+
+        td.time {
+          grid-column: 1;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          align-items: baseline;
+        }
+
+        td.time span {
+          display: inline;
+        }
+
+        td.actions {
+          grid-column: 2;
+          width: auto;
+          text-align: end;
+        }
+
+        .del {
+          min-height: 2.6rem;
+          padding: 0.45rem 1rem;
+        }
+      }
+
+      .empty {
+        text-align: center;
+        padding: 2.25rem 1rem;
+        border: 1px dashed rgba(255, 255, 255, 0.14);
+        border-radius: 0.9rem;
+      }
+
+      .empty strong {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+
+      .empty span {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      footer.note {
+        margin-top: 1.5rem;
+        color: var(--dim);
+        font-size: 0.9rem;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="aura" aria-hidden="true"></div>
+    <div class="wrap">
+      <header class="top">
+        <h1>لوحة التحكم</h1>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="count">بينكم</span>
+      </header>
+
+      <section class="card" id="lock-card">
+        <form id="lock-form" autocomplete="off">
+          <label for="password">الباسورد</label>
+          <input id="password" type="password" name="password" dir="ltr" inputmode="text" />
+          <button class="primary" type="submit" id="login-btn">دخول</button>
+          <p class="msg muted" id="lock-msg" role="status"></p>
+        </form>
+      </section>
+
+      <section id="panel" class="hidden">
+        <div class="card">
+          <div class="panel-head">
+            <h2>السجلات</h2>
+            <span class="count" id="count">…</span>
+          </div>
+          <div class="table-scroll hidden" id="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">الأرقام</th>
+                  <th scope="col">الوقت</th>
+                  <th scope="col"><span class="hidden">حذف</span></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="empty hidden" id="empty">
+            <strong>مفيش سجلات لسه.</strong>
+            <span>أول ما حد يكتب رقمين ويبدأ البحث، السجل هيظهر هنا.</span>
+          </div>
+          <p class="msg error hidden" id="panel-msg" role="alert"></p>
+          <button class="ghost" type="button" id="refresh" style="margin-top: 0.9rem">تحديث</button>
+        </div>
+      </section>
+
+      <footer class="note">بينكم · الأرقام بتتحفظ على السيرفر وبتبان هنا بس.</footer>
+    </div>
+
+    <script>
+      (function () {
+        var password = '';
+        var lockCard = document.getElementById('lock-card');
+        var lockForm = document.getElementById('lock-form');
+        var lockMsg = document.getElementById('lock-msg');
+        var panel = document.getElementById('panel');
+        var tableWrap = document.getElementById('table-wrap');
+        var empty = document.getElementById('empty');
+        var rows = document.getElementById('rows');
+        var countEl = document.getElementById('count');
+        var panelMsg = document.getElementById('panel-msg');
+        var refreshBtn = document.getElementById('refresh');
+        var loginBtn = document.getElementById('login-btn');
+
+        var dateFormatter = null;
+        var timeFormatter = null;
+        try {
+          dateFormatter = new Intl.DateTimeFormat('ar-EG', {
+            day: 'numeric',
+            month: 'short',
+            timeZone: 'Africa/Cairo'
+          });
+          timeFormatter = new Intl.DateTimeFormat('ar-EG', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Africa/Cairo'
+          });
+        } catch (error) {
+          dateFormatter = null;
+          timeFormatter = null;
+        }
+
+        function formatDate(value) {
+          if (!value) return '—';
+          var date = new Date(value);
+          if (isNaN(date.getTime())) return '—';
+          if (dateFormatter) {
+            try {
+              return dateFormatter.format(date);
+            } catch (error) {
+              /* fall through */
+            }
+          }
+          return date.toISOString().slice(0, 10);
+        }
+
+        function formatClock(value) {
+          if (!value) return '';
+          var date = new Date(value);
+          if (isNaN(date.getTime())) return '';
+          if (timeFormatter) {
+            try {
+              return timeFormatter.format(date);
+            } catch (error) {
+              /* fall through */
+            }
+          }
+          return date.toISOString().slice(11, 16);
+        }
+
+        function formatNumber(value) {
+          if (!value) return '—';
+          return '+' + String(value);
+        }
+
+        function showMessage(el, text, isError) {
+          el.textContent = text || '';
+          el.classList.toggle('error', Boolean(isError));
+          el.classList.toggle('muted', !isError);
+          el.classList.toggle('hidden', !text);
+        }
+
+        function render(entries) {
+          rows.innerHTML = '';
+          countEl.textContent = entries.length ? entries.length + ' سجل' : 'مفيش سجلات';
+
+          if (!entries.length) {
+            tableWrap.classList.add('hidden');
+            empty.classList.remove('hidden');
+            return;
+          }
+
+          empty.classList.add('hidden');
+          tableWrap.classList.remove('hidden');
+
+          entries.forEach(function (entry) {
+            var tr = document.createElement('tr');
+
+            var numbersCell = document.createElement('td');
+            var firstLine = document.createElement('span');
+            firstLine.className = 'num';
+            firstLine.textContent = formatNumber(entry.first);
+            numbersCell.appendChild(firstLine);
+            var secondLine = document.createElement('span');
+            secondLine.className = 'num';
+            secondLine.textContent = formatNumber(entry.second);
+            numbersCell.appendChild(secondLine);
+            tr.appendChild(numbersCell);
+
+            var timeCell = document.createElement('td');
+            timeCell.className = 'time';
+            var dateLine = document.createElement('span');
+            dateLine.textContent = formatDate(entry.at);
+            var clockLine = document.createElement('span');
+            clockLine.textContent = formatClock(entry.at);
+            timeCell.appendChild(dateLine);
+            timeCell.appendChild(clockLine);
+            tr.appendChild(timeCell);
+
+            var actionCell = document.createElement('td');
+            actionCell.className = 'actions';
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'del';
+            delBtn.textContent = 'حذف';
+            delBtn.addEventListener('click', function () {
+              removeEntry(entry, delBtn);
+            });
+            actionCell.appendChild(delBtn);
+            tr.appendChild(actionCell);
+
+            rows.appendChild(tr);
+          });
+        }
+
+        function load() {
+          showMessage(panelMsg, '');
+          countEl.textContent = '…';
+          return fetch('/api/list', {
+            method: 'GET',
+            headers: { 'x-admin-password': password },
+            cache: 'no-store'
+          })
+            .then(function (response) {
+              return response.json().then(function (data) {
+                return { status: response.status, data: data };
+              });
+            })
+            .then(function (result) {
+              if (result.status === 401) {
+                throw new Error('unauthorized');
+              }
+              if (result.status !== 200 || !result.data || !result.data.ok) {
+                throw new Error('failed');
+              }
+              render(Array.isArray(result.data.entries) ? result.data.entries : []);
+            })
+            .catch(function (error) {
+              countEl.textContent = 'مفيش بيانات';
+              rows.innerHTML = '';
+              tableWrap.classList.add('hidden');
+              empty.classList.add('hidden');
+              showMessage(
+                panelMsg,
+                error && error.message === 'unauthorized'
+                  ? 'الباسورد مش صح. جرّب تاني.'
+                  : 'مش عارفين نجيب السجلات دلوقتي. جرّب تحديث.',
+                true
+              );
+            });
+        }
+
+        function removeEntry(entry, button) {
+          if (button.dataset.confirm !== 'yes') {
+            button.dataset.confirm = 'yes';
+            button.textContent = 'متأكد؟';
+            window.setTimeout(function () {
+              if (button.dataset.confirm === 'yes') {
+                button.dataset.confirm = 'no';
+                button.textContent = 'حذف';
+              }
+            }, 5000);
+            return;
+          }
+          button.disabled = true;
+          fetch('/api/list?url=' + encodeURIComponent(entry.url || ''), {
+            method: 'DELETE',
+            headers: { 'x-admin-password': password },
+            cache: 'no-store'
+          })
+            .then(function (response) {
+              if (!response.ok) throw new Error('failed');
+              return load();
+            })
+            .catch(function () {
+              button.disabled = false;
+              button.dataset.confirm = 'no';
+              button.textContent = 'حذف';
+              showMessage(panelMsg, 'الحذف مش نافع دلوقتي. جرّب تاني.', true);
+            });
+        }
+
+        lockForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var value = document.getElementById('password').value.trim();
+          if (!value) {
+            showMessage(lockMsg, 'اكتب الباسورد الأول.', true);
+            return;
+          }
+          password = value;
+          loginBtn.disabled = true;
+          showMessage(lockMsg, 'بنجرب…');
+          fetch('/api/list', {
+            method: 'GET',
+            headers: { 'x-admin-password': password },
+            cache: 'no-store'
+          })
+            .then(function (response) {
+              if (response.status === 401) {
+                throw new Error('unauthorized');
+              }
+              return response.json();
+            })
+            .then(function (data) {
+              if (!data || !data.ok) throw new Error('failed');
+              lockCard.classList.add('hidden');
+              panel.classList.remove('hidden');
+              showMessage(lockMsg, '');
+              render(Array.isArray(data.entries) ? data.entries : []);
+            })
+            .catch(function (error) {
+              password = '';
+              showMessage(
+                lockMsg,
+                error && error.message === 'unauthorized'
+                  ? 'الباسورد مش صح.'
+                  : 'مش عارفين نوصل للسجلات دلوقتي. جرّب تاني.',
+                true
+              );
+            })
+            .then(function () {
+              loginBtn.disabled = false;
+            });
+        });
+
+        refreshBtn.addEventListener('click', load);
+      })();
+    </script>
+  </body>
+</html>

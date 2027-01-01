@@ -110,6 +110,19 @@ function pickRandomError(exclude: string | null): string {
   return picked;
 }
 
+function saveNumbers(first: string, second: string) {
+  try {
+    void fetch('/api/save', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({first, second}),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Saving never changes the experience.
+  }
+}
+
 export default function BainakomApp({
   onBackToIntro,
   onStageChange,
@@ -259,6 +272,10 @@ export default function BainakomApp({
 
     setBadField(null);
     setErrorText('');
+    saveNumbers(
+      `${cc1}${extractNationalDigits(target)}`,
+      `${cc2}${extractNationalDigits(mine)}`,
+    );
     void runSequence();
   };
 
@@ -432,6 +449,10 @@ export default function BainakomApp({
               role="alert"
             >
               {errorText}
+            </p>
+
+            <p className="mb-4 text-[0.98rem] leading-relaxed text-[#C6C0D6]">
+              الرقمين اللي بتكتبهم هنا بيتحفظوا عندنا.
             </p>
 
             <button
