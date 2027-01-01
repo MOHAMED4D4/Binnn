@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "بينكم",
+  "description": "تجربة تفاعلية عربية هادئة تبدأ بشاشة ترحيبية مع قلوب متحركة، تعمل محلياً بالكامل بدون حفظ أي بيانات.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

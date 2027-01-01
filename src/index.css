@@ -1,1 +1,188 @@
 @import "tailwindcss";
+
+@theme {
+  --font-arabic: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-canvas: #07070b;
+  --color-surface: #101017;
+  --color-ink: #f3f1f8;
+  --color-muted: #8a8698;
+  --color-dim: #4e4b5a;
+  --color-accent: #b9a7ff;
+  --color-rose: #e79db5;
+  --color-danger: #e4797f;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: #07070b;
+    color: #f3f1f8;
+    font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+}
+
+.bainakom-aura {
+  background:
+    radial-gradient(58% 48% at 50% 0%, rgba(122, 96, 214, 0.28), rgba(122, 96, 214, 0) 70%),
+    radial-gradient(45% 40% at 80% 85%, rgba(231, 157, 181, 0.14), rgba(231, 157, 181, 0) 72%),
+    radial-gradient(40% 38% at 15% 75%, rgba(185, 167, 255, 0.1), rgba(185, 167, 255, 0) 75%);
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-screen-in {
+  animation: screen-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heart-sketch-loop {
+  0% {
+    stroke-dashoffset: var(--h-len, 320);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--h-opacity, 0.42);
+  }
+  44% {
+    stroke-dashoffset: 0;
+    opacity: var(--h-opacity, 0.42);
+  }
+  66% {
+    stroke-dashoffset: 0;
+    opacity: calc(var(--h-opacity, 0.42) * 0.85);
+  }
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: var(--h-len, 320);
+    opacity: 0;
+  }
+}
+
+.animate-heart-sketch {
+  stroke-dasharray: var(--h-len, 320);
+  stroke-dashoffset: var(--h-len, 320);
+  will-change: stroke-dashoffset, opacity;
+  animation: heart-sketch-loop var(--h-dur, 9s) cubic-bezier(0.37, 0, 0.63, 1)
+    var(--h-delay, 0s) infinite;
+}
+
+@keyframes intro-stroke-draw {
+  0% {
+    stroke-dashoffset: 260;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-intro-draw {
+  stroke-dasharray: 260;
+  animation: intro-stroke-draw 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heart-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.animate-heart-breathe {
+  animation: heart-breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes step-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(185, 167, 255, 0.48);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(185, 167, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(185, 167, 255, 0);
+  }
+}
+
+.animate-step-pulse {
+  animation: step-pulse 1.7s infinite;
+}
+
+@keyframes glow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+.animate-glow-drift {
+  animation: glow-drift 5.5s ease-in-out infinite;
+}
+
+.progress-fill {
+  transition: width 0.8s cubic-bezier(0.3, 0.05, 0.2, 1);
+}
+
+.warm-line {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.warm-line.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-heart-sketch,
+  .animate-intro-draw,
+  .animate-heart-breathe,
+  .animate-glow-drift,
+  .animate-step-pulse {
+    animation: none !important;
+  }
+
+  .animate-heart-sketch,
+  .animate-intro-draw {
+    stroke-dashoffset: 0;
+    opacity: 0.22;
+  }
+}
