@@ -115,6 +115,45 @@
         flex-wrap: wrap;
       }
 
+      .auth {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+      }
+
+      .auth input {
+        min-height: 2.6rem;
+        width: clamp(7rem, 26vw, 11rem);
+        padding: 0.45em 0.8em;
+        border-radius: 0.85rem;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.9rem;
+        text-align: left;
+        direction: ltr;
+        outline: none;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+      }
+
+      .auth input::placeholder {
+        color: var(--dim);
+        letter-spacing: 0.02em;
+      }
+
+      .auth input:focus {
+        border-color: rgba(185, 167, 255, 0.55);
+        background: #16161f;
+      }
+
+      .auth-msg {
+        color: #e4797f;
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+
       .badge {
         display: inline-flex;
         align-items: center;
@@ -412,6 +451,12 @@
         </div>
         <div class="top-actions">
           <span id="demoBadge" class="badge" hidden>بيانات تجريبية للعرض</span>
+          <form class="auth" id="authForm" autocomplete="off">
+            <label class="sr" for="pw">الباسورد</label>
+            <input id="pw" name="pw" type="password" autocomplete="off" placeholder="الباسورد" />
+            <button class="btn" type="submit">دخول</button>
+            <span class="auth-msg" id="authMsg" role="status" hidden>الباسورد غلط</span>
+          </form>
           <button id="reloadBtn" class="btn" type="button">تحديث</button>
         </div>
       </header>
@@ -442,7 +487,7 @@
 
         <div class="state" id="state" hidden></div>
         <p class="note" id="fallbackNote" hidden>
-          مفيش مصدر بيانات متوصل بالصفحة دلوقتي، فالصفوف اللي فوق تجريبية للعرض بس — مش ناس حقيقية.
+          الصفوف اللي فوق تجريبية للعرض بس — مش ناس حقيقية. اكتب الباسورد فوق لو عايز السجلات الحقيقية.
         </p>
       </section>
 
@@ -456,6 +501,9 @@
        * ============================================================
        *  - الصفحة دي ملف واحد، من غير أي مكتبات.
        *  - بتقرأ من /api/list (GET) لو موجود، وبتعرض اللي بيرجع.
+       *    الـ endpoint ده محمي، فالباسورد بيتكتب فوق وبيتستخدم
+       *    في الهيدر x-admin-password، وبيتعرض في الذاكرة بس
+       *    (مش بيتخزن ولا بيتحفظ في أي مكان).
        *  - لو /api/list مش موجود أو رجّع خطأ، بتعرض SAMPLE_ENTRIES
        *    اللي تحت دي: صفوف مكتوبة بالإيد جوه الملف نفسه.
        *  - مفيش أي حفظ هنا: لا كوكيز، لا localStorage، لا POST،
@@ -479,8 +527,14 @@
         count: document.getElementById('count'),
         badge: document.getElementById('demoBadge'),
         note: document.getElementById('fallbackNote'),
-        reload: document.getElementById('reloadBtn')
+        reload: document.getElementById('reloadBtn'),
+        form: document.getElementById('authForm'),
+        pw: document.getElementById('pw'),
+        authMsg: document.getElementById('authMsg')
       };
+
+      /* الباسورد بيتعرض في الذاكرة بس، ومش بيتحفظ في أي مكان */
+      var adminPassword = '';
 
       var dateFmt;
       try {
@@ -744,13 +798,19 @@
 
       function load() {
         els.reload.disabled = true;
+        els.authMsg.hidden = true;
         showState('جارٍ التحميل…', '');
+
+        var headers = { Accept: 'application/json' };
+        if (adminPassword) {
+          headers['x-admin-password'] = adminPassword;
+        }
 
         var request;
         try {
           request = fetch(LIST_ENDPOINT, {
             method: 'GET',
-            headers: { Accept: 'application/json' },
+            headers: headers,
             cache: 'no-store',
             credentials: 'omit'
           });
@@ -761,7 +821,9 @@
         request
           .then(function (response) {
             if (!response || !response.ok) {
-              throw new Error('HTTP ' + (response ? response.status : 'n/a'));
+              var error = new Error('HTTP ' + (response ? response.status : 'n/a'));
+              error.status = response ? response.status : 0;
+              throw error;
             }
             return response.json();
           })
@@ -773,14 +835,23 @@
               render(rows, 'live');
             }
           })
-          .catch(function () {
-            /* مفيش مصدر بيانات: نعرض الصفوف التجريبية المكتوبة فوق */
+          .catch(function (error) {
+            /* مفيش مصدر بيانات متاح: نعرض الصفوف التجريبية المكتوبة فوق */
             render(normalizeList(SAMPLE_ENTRIES), 'sample');
+            if (adminPassword && error && (error.status === 401 || error.status === 403)) {
+              els.authMsg.hidden = false;
+            }
           })
           .then(function () {
             els.reload.disabled = false;
           });
       }
+
+      els.form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        adminPassword = els.pw.value.trim();
+        load();
+      });
 
       els.reload.addEventListener('click', load);
       load();
